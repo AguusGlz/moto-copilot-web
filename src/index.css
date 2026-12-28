@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+/* Colores del prototipo. Claro u oscuro según el sistema. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #0d1c1f);
+  --ink: light-dark(#14201f, #e9f0ef);
+  --soft: light-dark(#566463, #9db0ae);
+  --line: light-dark(#dbe2e1, #274045);
+  --panel: light-dark(#f3f6f5, #132a2e);
+  --side: light-dark(#12373d, #08272c);
+  --side-ink: #e8f1f0;
+  --red: light-dark(#d63a17, #ff7352);
+  --on-red: light-dark(#fff, #1b0905);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-panel: var(--panel);
+  --color-side: var(--side);
+  --color-side-ink: var(--side-ink);
+  --color-red: var(--red);
+  --color-on-red: var(--on-red);
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-title: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 2px;
+  }
+}
