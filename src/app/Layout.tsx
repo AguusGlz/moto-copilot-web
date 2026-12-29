@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, useLocation } from 'react-router'
 import { useMediaQuery } from '../shared/lib/useMediaQuery'
 import { Button } from '../shared/ui/Button'
 
@@ -7,14 +8,22 @@ const SIDEBAR_ID = 'sidebar'
 
 interface LayoutProps {
   title: string
+  sidebar?: ReactNode
   children: ReactNode
 }
 
-export function Layout({ title, children }: LayoutProps) {
+export function Layout({ title, sidebar, children }: LayoutProps) {
   const narrow = useMediaQuery(NARROW)
   const [open, setOpen] = useState(false)
   // Si la pantalla se agranda con el menú abierto, no debe reaparecer al achicarla.
   if (open && !narrow) setOpen(false)
+  // Elegir una conversación también cierra el menú.
+  const { key } = useLocation()
+  const [lastKey, setLastKey] = useState(key)
+  if (key !== lastKey) {
+    setLastKey(key)
+    setOpen(false)
+  }
   const drawerOpen = narrow && open
 
   const menuRef = useRef<HTMLButtonElement>(null)
@@ -66,12 +75,13 @@ export function Layout({ title, children }: LayoutProps) {
               </button>
             )}
           </div>
-          <a
-            href="/"
-            className="flex min-h-11 items-center rounded-lg bg-white px-3.5 font-semibold text-[#12373d] hover:bg-[#dfeceb]"
+          <Link
+            to="/"
+            className="mb-2 flex min-h-11 shrink-0 items-center rounded-lg bg-white px-3.5 font-semibold text-[#12373d] hover:bg-[#dfeceb]"
           >
             Nueva conversación
-          </a>
+          </Link>
+          {sidebar}
         </aside>
       )}
 
@@ -93,11 +103,11 @@ export function Layout({ title, children }: LayoutProps) {
               Menú
             </Button>
           )}
-          <h1 className="min-w-0 flex-1 font-title text-[21px] leading-tight font-bold">{title}</h1>
+          <h1 className="line-clamp-2 min-w-0 flex-1 wrap-anywhere font-title text-[21px] leading-tight font-bold">
+            {title}
+          </h1>
         </header>
-        <main className="flex-1 overflow-y-auto px-6 py-7 max-[760px]:px-4 max-[760px]:py-5">
-          {children}
-        </main>
+        <main className="flex min-h-0 flex-1 flex-col">{children}</main>
       </div>
     </div>
   )
