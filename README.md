@@ -4,11 +4,13 @@ Front de Moto Copilot, un chat especializado en motos que ayuda a elegir cuál c
 
 ## Estado
 
-En desarrollo. Ya está la base: la estructura de la pantalla, los temas claro y oscuro, y los controles en cada PR. Lo próximo es el chat.
+En desarrollo. Ya se puede conversar: la respuesta llega de a poco, se puede detener o reintentar, y el historial queda guardado. Lo próximo es el rechazo de temas ajenos a las motos.
 
 El diseño completo está en [`moto-copilot-api`](https://github.com/AguusGlz/moto-copilot-api), junto con el backend. Ver [Frontend](https://github.com/AguusGlz/moto-copilot-api/blob/develop/docs/design/04-frontend.md).
 
-![Pantalla base, con la barra lateral](docs/img/base.jpg)
+![Conversación sobre los rivales de una moto](docs/img/chat.png)
+
+_Respuesta de ejemplo. Por defecto, la API contesta con un texto simulado._
 
 ## Cómo levantarlo
 
@@ -30,19 +32,23 @@ npm run lint
 npm run typecheck
 npm test -- --run
 npm run build
+npm run e2e                      # en un navegador, con la API corriendo en modo simulado
 bash scripts/check_public.sh     # sin claves, emails reales ni registros internos
 ```
 
-`npm run format` corrige el formato.
+`npm run format` corrige el formato. La primera vez, `npm run e2e` necesita `npx playwright install chromium`.
+
+`npm run api:types` actualiza los tipos de la API. Espera que `moto-copilot-api` esté clonado al lado.
 
 ## Organización
 
 ```
 src/
 ├── app/        rutas y estructura de la pantalla
-├── features/   un módulo por funcionalidad, desde el próximo PR
+├── features/   un módulo por funcionalidad; por ahora, `chat`
 ├── shared/     lo que usan varias funcionalidades
 └── test/       utilidades de los tests
+e2e/            recorridos en un navegador
 ```
 
 Cada test va al lado de su archivo.
