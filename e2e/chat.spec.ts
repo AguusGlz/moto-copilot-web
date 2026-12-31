@@ -38,6 +38,11 @@ test('detener conserva lo recibido y permite seguir', async ({ page }) => {
   await stopButton(page).click()
   await expect(page.getByText('Respuesta detenida')).toBeVisible()
   await expect(thread(page).getByText(ENDING)).toHaveCount(0)
+  await expect(sendButton(page)).toBeVisible()
+
+  // Apenas se detiene se puede preguntar otra cosa.
+  await ask(page, 'E2E: enseguida')
+  await expect(thread(page).getByText(ENDING).first()).toBeVisible()
 
   // El servidor también la guardó como detenida.
   await expect(async () => {
