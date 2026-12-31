@@ -14,8 +14,12 @@ interface ThreadProps {
 }
 
 export function Thread({ history, state, onRetry }: ThreadProps) {
-  const { status, message, text, errorCode, answer } = state
+  const { status, message, text, errorCode, answer, abandoned } = state
   const shown = useMemo(() => before(history, message), [history, message])
+  // Si la API llegó a guardarlo, ya está en el historial.
+  const unsent = abandoned.filter(
+    (m) => !history.some((saved) => saved.client_message_id === m.clientMessageId),
+  )
   const scrollRef = useRef<HTMLDivElement>(null)
   const { onScroll } = useStickToBottom(
     scrollRef,
@@ -34,6 +38,12 @@ export function Thread({ history, state, onRetry }: ThreadProps) {
       <div className="mx-auto max-w-190">
         {shown.map((m) => (
           <Message key={m.id} role={m.role} content={m.content} stopped={m.status === 'stopped'} />
+        ))}
+        {unsent.map((m) => (
+          <div key={m.clientMessageId}>
+            <Message role="user" content={m.content} />
+            <p className="-mt-5 mb-6.5 text-right text-[15px] text-soft">No se envió</p>
+          </div>
         ))}
         {message && <Message role="user" content={message.content} />}
         {text && <Message role="assistant" content={text} />}

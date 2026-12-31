@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { createConversation } from '../api/chatApi'
 import { conversationsQuery, messagesQuery } from '../api/queries'
@@ -14,6 +14,13 @@ export function HomePage() {
   const navigate = useNavigate()
   const { start } = useChatStreams()
   const creating = useRef(false)
+  const open = useRef(false)
+  useEffect(() => {
+    open.current = true
+    return () => {
+      open.current = false
+    }
+  }, [])
 
   const { mutate, isPending, isError } = useMutation<Conversation, Error, string>({
     mutationFn: createConversation,
@@ -21,7 +28,8 @@ export function HomePage() {
       queryClient.setQueryData(messagesQuery(id).queryKey, [])
       void queryClient.invalidateQueries(conversationsQuery)
       start(id, newMessage(content))
-      await navigate(`/c/${id}`)
+      // Si mientras tanto abrió otra conversación, no se lo saca de ahí.
+      if (open.current) await navigate(`/c/${id}`)
     },
     onSettled: () => {
       creating.current = false

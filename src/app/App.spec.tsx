@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import {
   chatMessage,
@@ -119,4 +119,42 @@ test('si falla la lista, se puede volver a pedir', async () => {
   open('/')
   await userEvent.click(await screen.findByRole('button', { name: 'Reintentar' }))
   expect(await screen.findByRole('link', { name: 'Consulta sobre la KTM' })).toBeVisible()
+})
+
+test('abrir otra conversación mientras se crea una no cambia de pantalla', async () => {
+  const other = '22222222-2222-4222-8222-222222222222'
+  mockApi([], [conversation({ id: other, title: 'Otra' })])
+  const sent = onSend(openStream().response)
+  server.use(
+    http.post('/v1/conversations', async () => {
+      await delay(100)
+      return HttpResponse.json(conversation(), { status: 201 })
+    }),
+  )
+  open('/')
+  const link = await screen.findByRole('link', { name: 'Otra' })
+  await userEvent.click(screen.getByRole('button', { name: /aceite/ }))
+  await userEvent.click(link)
+  // El mensaje se envía igual.
+  await waitFor(() => {
+    expect(sent).toHaveLength(1)
+  })
+  expect(window.location.pathname).toBe(`/c/${other}`)
+})
+
+test('un mensaje que falló sigue a la vista al enviar otro', async () => {
+  mockApi()
+  const stream = openStream()
+  onSend(() => HttpResponse.error(), stream.response)
+  open(`/c/${CONVERSATION_ID}`)
+  await waitFor(() => {
+    expect(screen.queryByText('Cargando la conversación')).not.toBeInTheDocument()
+  })
+  await userEvent.type(input(), 'Primero{Enter}')
+  expect(await screen.findByText('Se cortó la conexión.')).toBeVisible()
+  await userEvent.type(input(), 'Segundo{Enter}')
+  await act(() => stream.send(started, delta('Uno'), completed))
+  expect(await screen.findByRole('button', { name: 'Enviar' })).toBeVisible()
+  expect(screen.getByText('Primero')).toBeVisible()
+  expect(screen.getByText('No se envió')).toBeVisible()
 })
