@@ -1,14 +1,17 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Link, MemoryRouter } from 'react-router'
 import { describe, expect, test } from 'vitest'
 import { setViewportWidth } from '../test/viewport'
 import { Layout } from './Layout'
 
 function renderLayout() {
   render(
-    <Layout title="Consulta sobre la KTM">
-      <button>Contenido</button>
-    </Layout>,
+    <MemoryRouter>
+      <Layout title="Consulta sobre la KTM" sidebar={<Link to="/c/1">Otra conversación</Link>}>
+        <button>Contenido</button>
+      </Layout>
+    </MemoryRouter>,
   )
 }
 
@@ -59,6 +62,7 @@ describe('en pantalla angosta', () => {
 
   test.each([
     ['el botón Cerrar', () => screen.getByRole('button', { name: 'Cerrar' })],
+    ['otra conversación', () => screen.getByRole('link', { name: 'Otra conversación' })],
     ['un toque afuera', () => screen.getByTestId('backdrop')],
   ])('se cierra con %s', async (_, target) => {
     setViewportWidth(390)
