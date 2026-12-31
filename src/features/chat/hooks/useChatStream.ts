@@ -5,7 +5,7 @@ import { ChatStreamContext, type ChatStreams } from './chatStreamContext'
 
 export function useChatStreams(): ChatStreams {
   const streams = use(ChatStreamContext)
-  if (!streams) throw new Error('Falta ChatStreamProvider')
+  if (!streams) throw new Error('ChatStreamProvider is missing')
   return streams
 }
 

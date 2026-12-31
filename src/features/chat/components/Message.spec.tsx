@@ -34,5 +34,5 @@ test('el mensaje del usuario no se interpreta', () => {
 
 test('avisa si la respuesta quedó detenida', () => {
   render(<Message role="assistant" content="Uno" stopped />)
-  expect(screen.getByText('Respuesta detenida')).toBeVisible()
+  expect(screen.getByText('Answer stopped')).toBeVisible()
 })

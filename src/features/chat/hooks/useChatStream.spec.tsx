@@ -84,7 +84,7 @@ test('un 409 pide esperar a que termine la respuesta', async () => {
   await waitFor(() => {
     expect(chat().state.status).toBe('error')
   })
-  expect(errorNotice(chat().state.errorCode).text).toBe('Esperá a que termine la respuesta.')
+  expect(errorNotice(chat().state.errorCode).text).toBe('Wait for the answer to finish.')
 })
 
 test.each([

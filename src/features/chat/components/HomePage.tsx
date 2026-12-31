@@ -50,7 +50,7 @@ export function HomePage() {
         <EmptyState onAsk={ask} />
         {isError && (
           <p role="alert" className="mx-auto mt-5 max-w-225 text-red">
-            No pude enviar tu mensaje. Probá de nuevo.
+            I couldn&apos;t send your message. Try again.
           </p>
         )}
       </div>

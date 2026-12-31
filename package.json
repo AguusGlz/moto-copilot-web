@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Front de Moto Copilot, un chat especializado en motos",
+  "description": "Front end of Moto Copilot, a chat that specializes in motorcycles",
   "engines": {
     "node": ">=26"
   },

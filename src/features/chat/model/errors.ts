@@ -6,17 +6,17 @@ interface ErrorNotice {
 }
 
 const NOTICES: Partial<Record<string, ErrorNotice>> = {
-  [NETWORK]: { text: 'Se cortó la conexión.', canRetry: true },
-  RUN_IN_PROGRESS: { text: 'Esperá a que termine la respuesta.', canRetry: true },
-  MESSAGE_SUPERSEDED: { text: 'La conversación siguió sin este mensaje.', canRetry: true },
+  [NETWORK]: { text: 'The connection was lost.', canRetry: true },
+  RUN_IN_PROGRESS: { text: 'Wait for the answer to finish.', canRetry: true },
+  MESSAGE_SUPERSEDED: { text: 'The conversation went on without this message.', canRetry: true },
   LLM_REFUSED: {
-    text: 'No puedo responder ese mensaje. Probá con otra pregunta.',
+    text: "I can't answer that message. Try another question.",
     canRetry: false,
   },
-  CONVERSATION_NOT_FOUND: { text: 'Esta conversación ya no existe.', canRetry: false },
-  VALIDATION_ERROR: { text: 'Ese mensaje no se puede enviar.', canRetry: false },
+  CONVERSATION_NOT_FOUND: { text: 'This conversation no longer exists.', canRetry: false },
+  VALIDATION_ERROR: { text: 'That message cannot be sent.', canRetry: false },
 }
 
 export function errorNotice(code: string | null): ErrorNotice {
-  return NOTICES[code ?? ''] ?? { text: 'No pude responder.', canRetry: true }
+  return NOTICES[code ?? ''] ?? { text: "I couldn't answer.", canRetry: true }
 }

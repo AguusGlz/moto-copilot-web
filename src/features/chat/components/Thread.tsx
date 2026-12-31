@@ -47,14 +47,14 @@ export function Thread({ history, state, onRetry, onAsk }: ThreadProps) {
         {unsent.map((m) => (
           <div key={m.clientMessageId}>
             <Message role="user" content={m.content} />
-            <p className="-mt-5 mb-6.5 text-right text-[15px] text-soft">No se envió</p>
+            <p className="-mt-5 mb-6.5 text-right text-[15px] text-soft">Not sent</p>
           </div>
         ))}
         {message && <Message role="user" content={message.content} />}
         {text && <Message role="assistant" content={text} />}
         {status === 'sending' && (
           <p aria-hidden className="mb-6.5 text-soft">
-            Pensando la respuesta
+            Thinking about the answer
           </p>
         )}
         {status === 'error' && (
@@ -63,15 +63,15 @@ export function Thread({ history, state, onRetry, onAsk }: ThreadProps) {
             className="mb-6.5 flex flex-wrap items-center gap-3 rounded-[10px] border border-red px-3.5 py-2.5"
           >
             <p className="flex-1">{notice.text}</p>
-            {notice.canRetry && <Button onClick={onRetry}>Reintentar</Button>}
+            {notice.canRetry && <Button onClick={onRetry}>Retry</Button>}
           </div>
         )}
       </div>
       {/* Se anuncia que empezó y la respuesta terminada, no cada palabra. */}
       <p role="status" className="sr-only">
         {status === 'sending' || status === 'streaming'
-          ? 'Moto Copilot está respondiendo'
-          : answer && `Respuesta: ${answer}`}
+          ? 'Moto Copilot is answering'
+          : answer && `Answer: ${answer}`}
       </p>
     </div>
   )
