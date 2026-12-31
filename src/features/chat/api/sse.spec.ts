@@ -22,22 +22,22 @@ async function parse(...packets: Uint8Array[]): Promise<ChatEvent[]> {
 const texts = (events: ChatEvent[]) =>
   events.map((event) => (event.type === 'message.delta' ? event.data.text : event.type))
 
-test('une un evento partido en dos paquetes', async () => {
-  const bytes = encode(delta('Hola'))
-  expect(texts(await parse(bytes.slice(0, 20), bytes.slice(20)))).toEqual(['Hola'])
+test('joins an event split in two packets', async () => {
+  const bytes = encode(delta('Hello'))
+  expect(texts(await parse(bytes.slice(0, 20), bytes.slice(20)))).toEqual(['Hello'])
 })
 
-test('no rompe una ñ cortada entre dos bytes', async () => {
+test('does not break an ñ cut between two bytes', async () => {
   const bytes = encode(delta('año'))
   const middle = bytes.indexOf(0xc3) + 1
   expect(texts(await parse(bytes.slice(0, middle), bytes.slice(middle)))).toEqual(['año'])
 })
 
-test('separa dos eventos de un mismo paquete', async () => {
-  expect(texts(await parse(encode(delta('Uno') + delta('dos'))))).toEqual(['Uno', 'dos'])
+test('separates two events in the same packet', async () => {
+  expect(texts(await parse(encode(delta('One') + delta('two'))))).toEqual(['One', 'two'])
 })
 
-test('ignora los eventos que no conoce', async () => {
+test('ignores events it does not know', async () => {
   const unknown = 'event: agent.finished\ndata: {}\n\n'
-  expect(texts(await parse(encode(unknown + ': ping\n\n' + delta('Hola'))))).toEqual(['Hola'])
+  expect(texts(await parse(encode(unknown + ': ping\n\n' + delta('Hello'))))).toEqual(['Hello'])
 })

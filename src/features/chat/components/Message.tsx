@@ -3,8 +3,8 @@ import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
 /**
- * El texto viene de un modelo, así que no puede cargar ni abrir nada: el HTML se
- * muestra como texto, las imágenes como su descripción y los enlaces sin destino.
+ * The text comes from a model, so it cannot load or open anything: HTML is shown
+ * as text, images as their description and links without a destination.
  */
 const COMPONENTS: Components = {
   a: ({ children }) => <>{children}</>,

@@ -27,7 +27,7 @@ function Chat() {
   const title = data?.find((conversation) => conversation.id === id)?.title ?? 'Conversation'
   return (
     <Layout title={title} sidebar={<ConversationList />}>
-      {/* Con `key`, cada conversación tiene su propio borrador y posición. */}
+      {/* With `key`, each conversation has its own draft and scroll position. */}
       <ChatPage key={id} conversationId={id} />
     </Layout>
   )

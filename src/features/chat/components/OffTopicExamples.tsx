@@ -6,7 +6,7 @@ const EXAMPLES = [
   'How often do I change the oil?',
 ]
 
-/** Después de un tema ajeno, propone preguntas que sí se pueden responder. */
+/** After an unrelated topic, suggests questions that can be answered. */
 export function OffTopicExamples({ onAsk }: { onAsk: (question: string) => void }) {
   return (
     <div role="group" aria-label="Example questions" className="-mt-3 mb-6.5 flex flex-wrap gap-2">

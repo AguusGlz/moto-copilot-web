@@ -40,10 +40,10 @@ export async function* sendMessage(
   yield* parseSse(response.body)
 }
 
-/** Más de lo que espera la API para confirmar que guardó lo escrito. */
+/** Longer than the API waits to confirm that it saved what was written. */
 const STOP_TIMEOUT_MS = 8000
 
-/** Cortar el pedido no alcanza: un proxy puede no avisarle a la API. */
+/** Aborting the request is not enough: a proxy may not tell the API. */
 export async function stopMessage(conversationId: string, message: OutgoingMessage): Promise<void> {
   await postJson(
     `${messagesPath(conversationId)}/stop`,

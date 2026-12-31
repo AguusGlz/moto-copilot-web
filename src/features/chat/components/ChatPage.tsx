@@ -13,7 +13,7 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
   const { state, send, stop, retry } = useChatStream(conversationId)
 
   if (error && !data) {
-    // 422: el identificador de la dirección está mal escrito.
+    // 422: the identifier in the address is malformed.
     const missing = error instanceof ApiError && [404, 422].includes(error.status)
     return (
       <div role="alert" className="mx-auto w-full max-w-190 px-6 py-7 max-[760px]:px-4">

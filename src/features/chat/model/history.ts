@@ -1,10 +1,10 @@
 import type { ChatMessage, OutgoingMessage } from './types'
 
 /**
- * El historial hasta un mensaje, sin incluirlo.
+ * The history up to a message, not including it.
  *
- * Mientras se responde, el servidor ya guardó el mensaje: sin esto se vería dos
- * veces, una por el historial y otra por la respuesta en curso.
+ * While it is being answered, the server has already saved the message: without
+ * this it would show twice, from the history and from the answer in progress.
  */
 export function before(history: ChatMessage[], message: OutgoingMessage | null): ChatMessage[] {
   if (!message) return history
@@ -12,7 +12,7 @@ export function before(history: ChatMessage[], message: OutgoingMessage | null):
   return index === -1 ? history : history.slice(0, index)
 }
 
-/** Suma al historial un mensaje y su respuesta, sin esperar a pedirlo de nuevo. */
+/** Adds a message and its answer to the history, without requesting it again. */
 export function withAnswer(
   history: ChatMessage[],
   message: OutgoingMessage,

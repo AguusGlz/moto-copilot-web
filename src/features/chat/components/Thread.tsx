@@ -18,7 +18,7 @@ interface ThreadProps {
 export function Thread({ history, state, onRetry, onAsk }: ThreadProps) {
   const { status, message, text, errorCode, answer, abandoned } = state
   const shown = useMemo(() => before(history, message), [history, message])
-  // Si la API llegó a guardarlo, ya está en el historial.
+  // If the API managed to save it, it is already in the history.
   const unsent = abandoned.filter(
     (m) => !history.some((saved) => saved.client_message_id === m.clientMessageId),
   )
@@ -28,7 +28,7 @@ export function Thread({ history, state, onRetry, onAsk }: ThreadProps) {
     `${String(shown.length)}-${String(text.length)}-${status}`,
     message?.clientMessageId,
   )
-  // Solo en el último mensaje: después de seguir la charla ya no hacen falta.
+  // Only on the last message: once the chat goes on they are no longer needed.
   const offTopic = !message && !unsent.length && shown.at(-1)?.status === 'off_topic'
   const notice = errorNotice(errorCode)
 
@@ -67,7 +67,7 @@ export function Thread({ history, state, onRetry, onAsk }: ThreadProps) {
           </div>
         )}
       </div>
-      {/* Se anuncia que empezó y la respuesta terminada, no cada palabra. */}
+      {/* Announces the start and the finished answer, not every word. */}
       <p role="status" className="sr-only">
         {status === 'sending' || status === 'streaming'
           ? 'Moto Copilot is answering'

@@ -5,14 +5,14 @@ type Schemas = components['schemas']
 export type Conversation = Schemas['ConversationOut']
 export type ChatMessage = Schemas['MessageOut']
 
-/** OpenAPI describe los datos de cada evento, pero no su nombre. */
+/** OpenAPI describes the data of each event, but not its name. */
 export type ChatEvent =
   | { type: 'run.started'; data: Schemas['RunStarted'] }
   | { type: 'message.delta'; data: Schemas['MessageDelta'] }
   | { type: 'message.completed'; data: Schemas['MessageCompleted'] }
   | { type: 'run.failed'; data: Schemas['RunFailed'] }
 
-/** Mensaje del usuario. Reintentar con el mismo identificador no lo duplica. */
+/** User message. Retrying with the same identifier does not duplicate it. */
 export interface OutgoingMessage {
   clientMessageId: string
   content: string

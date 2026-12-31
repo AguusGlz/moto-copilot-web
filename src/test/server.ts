@@ -8,7 +8,7 @@ export const CONVERSATION_ID = '11111111-1111-4111-8111-111111111111'
 
 export const conversation = (values: Partial<Conversation> = {}): Conversation => ({
   id: CONVERSATION_ID,
-  title: 'Consulta sobre la KTM',
+  title: 'A question about the KTM',
   created_at: '2026-12-28T10:00:00Z',
   updated_at: '2026-12-28T10:00:00Z',
   ...values,
@@ -17,7 +17,7 @@ export const conversation = (values: Partial<Conversation> = {}): Conversation =
 export const chatMessage = (values: Partial<ChatMessage> = {}): ChatMessage => ({
   id: crypto.randomUUID(),
   role: 'user',
-  content: 'Hola',
+  content: 'Hello',
   status: 'complete',
   client_message_id: null,
   created_at: '2026-12-28T10:00:00Z',
@@ -33,7 +33,7 @@ export const completed: ChatEvent = {
   data: { message_id: 'a1', outcome: 'answered', sources: [] },
 }
 
-/** Respuesta SSE que el test maneja paso a paso. */
+/** SSE response that the test drives step by step. */
 export function openStream() {
   const stream = new TransformStream<Uint8Array, Uint8Array>()
   const writer = stream.writable.getWriter()
@@ -51,7 +51,7 @@ export function openStream() {
   }
 }
 
-/** API mínima con estado: lo que se le manda aparece en el historial. */
+/** Minimal stateful API: what is sent to it appears in the history. */
 export function mockApi(messages: ChatMessage[] = [], conversations = [conversation()]) {
   server.use(
     http.get('/v1/conversations', () => HttpResponse.json(conversations)),
@@ -60,21 +60,21 @@ export function mockApi(messages: ChatMessage[] = [], conversations = [conversat
   )
 }
 
-/** Registra los mensajes enviados y contesta cada uno con la respuesta indicada. */
+/** Records the messages sent and replies to each with the given response. */
 export function onSend(...responses: (() => Response)[]) {
   const sent: { client_message_id: string; agent: string; content: string }[] = []
   server.use(
     http.post('/v1/conversations/:id/messages', async ({ request }) => {
       sent.push((await request.json()) as (typeof sent)[number])
       const respond = responses[sent.length - 1]
-      if (!respond) throw new Error('Se envió un mensaje de más')
+      if (!respond) throw new Error('One message too many was sent')
       return respond()
     }),
   )
   return sent
 }
 
-/** Registra los pedidos de detener. */
+/** Records the stop requests. */
 export function onStop(respond: () => Response = () => new HttpResponse(null, { status: 204 })) {
   const stopped: string[] = []
   server.use(

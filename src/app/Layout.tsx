@@ -15,9 +15,9 @@ interface LayoutProps {
 export function Layout({ title, sidebar, children }: LayoutProps) {
   const narrow = useMediaQuery(NARROW)
   const [open, setOpen] = useState(false)
-  // Si la pantalla se agranda con el menú abierto, no debe reaparecer al achicarla.
+  // If the screen grows with the menu open, it must not reappear when it shrinks.
   if (open && !narrow) setOpen(false)
-  // Elegir una conversación también cierra el menú.
+  // Choosing a conversation also closes the menu.
   const { key } = useLocation()
   const [lastKey, setLastKey] = useState(key)
   if (key !== lastKey) {

@@ -2,14 +2,14 @@ import type { OutgoingMessage } from './types'
 
 export interface ChatState {
   status: 'idle' | 'sending' | 'streaming' | 'error'
-  /** El mensaje en curso o el que falló. Los terminados pasan al historial. */
+  /** The message in progress or the one that failed. Finished ones move to the history. */
   message: OutgoingMessage | null
-  /** Lo que se recibió de la respuesta. */
+  /** What has been received of the answer. */
   text: string
   errorCode: string | null
-  /** Última respuesta terminada, para que la anuncie el lector de pantalla. */
+  /** Last finished answer, for the screen reader to announce. */
   answer: string
-  /** Mensajes que fallaron y quedaron atrás al enviar otro. */
+  /** Messages that failed and were left behind when another was sent. */
   abandoned: OutgoingMessage[]
 }
 
@@ -50,7 +50,7 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
 }
 
 function abandonedBy({ message, abandoned }: ChatState, next: OutgoingMessage) {
-  // Reintentar, incluso con otro identificador, no deja nada atrás.
+  // Retrying, even with another identifier, leaves nothing behind.
   const replaced = message && message.content !== next.content
   return replaced ? [...abandoned, message] : abandoned
 }
