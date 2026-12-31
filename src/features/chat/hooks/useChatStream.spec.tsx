@@ -39,47 +39,47 @@ function setup(history: ChatMessage[] = []) {
   }
 }
 
-test('muestra la respuesta a medida que llega y la pasa al historial', async () => {
-  const { chat, saved } = setup([chatMessage({ content: 'Anterior' })])
+test('shows the answer as it arrives and moves it to the history', async () => {
+  const { chat, saved } = setup([chatMessage({ content: 'Earlier' })])
   const stream = openStream()
   const sent = onSend(stream.response)
 
   act(() => {
-    chat().send('  Hola ')
+    chat().send('  Hello ')
   })
   expect(chat().state.status).toBe('sending')
-  await act(() => stream.send(started, delta('Uno '), delta('dos')))
+  await act(() => stream.send(started, delta('One '), delta('two')))
   await waitFor(() => {
-    expect(chat().state).toMatchObject({ status: 'streaming', text: 'Uno dos' })
+    expect(chat().state).toMatchObject({ status: 'streaming', text: 'One two' })
   })
   await act(async () => {
     await stream.send(completed)
     await stream.close()
   })
   await waitFor(() => {
-    expect(chat().state).toMatchObject({ status: 'idle', message: null, answer: 'Uno dos' })
+    expect(chat().state).toMatchObject({ status: 'idle', message: null, answer: 'One two' })
   })
-  expect(sent).toMatchObject([{ agent: 'auto', content: 'Hola' }])
-  expect(saved().map((m) => m.content)).toEqual(['Anterior', 'Hola', 'Uno dos'])
+  expect(sent).toMatchObject([{ agent: 'auto', content: 'Hello' }])
+  expect(saved().map((m) => m.content)).toEqual(['Earlier', 'Hello', 'One two'])
 })
 
-test('dos envíos seguidos mandan un solo mensaje', async () => {
+test('two sends in a row send a single message', async () => {
   const { chat } = setup()
   const sent = onSend(openStream().response)
   act(() => {
-    chat().send('Hola')
-    chat().send('Hola')
+    chat().send('Hello')
+    chat().send('Hello')
   })
   await waitFor(() => {
     expect(sent).toHaveLength(1)
   })
 })
 
-test('un 409 pide esperar a que termine la respuesta', async () => {
+test('a 409 asks to wait for the answer to finish', async () => {
   const { chat } = setup()
   onSend(() => problem('RUN_IN_PROGRESS', 409))
   act(() => {
-    chat().send('Hola')
+    chat().send('Hello')
   })
   await waitFor(() => {
     expect(chat().state.status).toBe('error')
@@ -88,31 +88,31 @@ test('un 409 pide esperar a que termine la respuesta', async () => {
 })
 
 test.each([
-  ['se corta la conexión', (s: ReturnType<typeof openStream>) => s.breakConnection()],
-  ['la respuesta termina sin cierre', (s: ReturnType<typeof openStream>) => s.close()],
-])('si %s, no queda cargando y conserva lo recibido', async (_, interrupt) => {
+  ['the connection drops', (s: ReturnType<typeof openStream>) => s.breakConnection()],
+  ['the answer ends without closing', (s: ReturnType<typeof openStream>) => s.close()],
+])('if %s, it does not keep loading and keeps what arrived', async (_, interrupt) => {
   const { chat } = setup()
   const stream = openStream()
   onSend(stream.response)
   act(() => {
-    chat().send('Hola')
+    chat().send('Hello')
   })
-  await act(() => stream.send(started, delta('Uno')))
+  await act(() => stream.send(started, delta('One')))
   await waitFor(() => {
-    expect(chat().state.text).toBe('Uno')
+    expect(chat().state.text).toBe('One')
   })
   await act(() => interrupt(stream))
   await waitFor(() => {
-    expect(chat().state).toMatchObject({ status: 'error', errorCode: 'NETWORK', text: 'Uno' })
+    expect(chat().state).toMatchObject({ status: 'error', errorCode: 'NETWORK', text: 'One' })
   })
 })
 
-test('reintentar manda el mismo identificador', async () => {
+test('retrying sends the same identifier', async () => {
   const { chat } = setup()
   const stream = openStream()
   const sent = onSend(() => problem('LLM_UNAVAILABLE', 503), stream.response)
   act(() => {
-    chat().send('Hola')
+    chat().send('Hello')
   })
   await waitFor(() => {
     expect(chat().state.status).toBe('error')
@@ -126,11 +126,11 @@ test('reintentar manda el mismo identificador', async () => {
   expect(sent[1]).toEqual(sent[0])
 })
 
-test('un mensaje que quedó atrás se reintenta como uno nuevo', async () => {
+test('a message left behind is retried as a new one', async () => {
   const { chat } = setup()
   const sent = onSend(() => problem('MESSAGE_SUPERSEDED', 409), openStream().response)
   act(() => {
-    chat().send('Hola')
+    chat().send('Hello')
   })
   await waitFor(() => {
     expect(chat().state.status).toBe('error')
@@ -141,21 +141,21 @@ test('un mensaje que quedó atrás se reintenta como uno nuevo', async () => {
   await waitFor(() => {
     expect(sent).toHaveLength(2)
   })
-  expect(sent[1]?.content).toBe('Hola')
+  expect(sent[1]?.content).toBe('Hello')
   expect(sent[1]?.client_message_id).not.toBe(sent[0]?.client_message_id)
 })
 
-test('detener avisa a la API y conserva lo recibido', async () => {
+test('stopping tells the API and keeps what arrived', async () => {
   const { chat, saved } = setup()
   const stream = openStream()
   const sent = onSend(stream.response)
   const stopped = onStop(() => problem('INTERNAL_ERROR', 500))
   act(() => {
-    chat().send('Hola')
+    chat().send('Hello')
   })
-  await act(() => stream.send(started, delta('Uno')))
+  await act(() => stream.send(started, delta('One')))
   await waitFor(() => {
-    expect(chat().state.text).toBe('Uno')
+    expect(chat().state.text).toBe('One')
   })
   act(() => {
     chat().stop()
@@ -164,30 +164,30 @@ test('detener avisa a la API y conserva lo recibido', async () => {
     expect(chat().state.status).toBe('idle')
   })
   expect(stopped).toEqual([sent[0]?.client_message_id])
-  // Aunque el aviso falle, no se pierde lo que se leyó.
+  // Even if the notice fails, what was read is not lost.
   expect(saved().map((m) => [m.content, m.status])).toEqual([
-    ['Hola', 'complete'],
-    ['Uno', 'stopped'],
+    ['Hello', 'complete'],
+    ['One', 'stopped'],
   ])
 })
 
-test('al confirmarse, muestra lo que guardó la API', async () => {
+test('once confirmed, it shows what the API saved', async () => {
   const { chat, saved } = setup()
   const stream = openStream()
   onSend(stream.response)
   onStop()
   act(() => {
-    chat().send('Hola')
+    chat().send('Hello')
   })
-  await act(() => stream.send(started, delta('Uno')))
+  await act(() => stream.send(started, delta('One')))
   await waitFor(() => {
-    expect(chat().state.text).toBe('Uno')
+    expect(chat().state.text).toBe('One')
   })
   server.use(
     http.get('/v1/conversations/:id/messages', () =>
       HttpResponse.json([
-        chatMessage({ content: 'Hola' }),
-        chatMessage({ role: 'assistant', content: 'Uno dos', status: 'stopped' }),
+        chatMessage({ content: 'Hello' }),
+        chatMessage({ role: 'assistant', content: 'One two', status: 'stopped' }),
       ]),
     ),
   )
@@ -200,15 +200,15 @@ test('al confirmarse, muestra lo que guardó la API', async () => {
   expect(saved().at(-1)?.status).toBe('stopped')
 })
 
-test('detener cuando ya terminó no la marca como detenida', async () => {
+test('stopping after it finished does not mark it as stopped', async () => {
   const { chat, saved } = setup()
   const stream = openStream()
   onSend(stream.response)
   act(() => {
-    chat().send('Hola')
+    chat().send('Hello')
   })
-  // La conexión sigue abierta después del último evento.
-  await act(() => stream.send(started, delta('Uno'), completed))
+  // The connection stays open after the last event.
+  await act(() => stream.send(started, delta('One'), completed))
   await waitFor(() => {
     expect(saved()).toHaveLength(2)
   })
@@ -218,5 +218,5 @@ test('detener cuando ya terminó no la marca como detenida', async () => {
   await waitFor(() => {
     expect(chat().state.status).toBe('idle')
   })
-  expect(chat().state.answer).toBe('Uno')
+  expect(chat().state.answer).toBe('One')
 })

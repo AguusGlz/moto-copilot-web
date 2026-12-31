@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-/** Necesita la API en el puerto 8000 con `LLM_PROVIDER=fake`. */
+/** Needs the API on port 8000 with `LLM_PROVIDER=fake`. */
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -12,9 +12,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'escritorio', use: { ...devices['Desktop Chrome'] } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     {
-      name: 'celular',
+      name: 'phone',
       use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true },
     },
   ],

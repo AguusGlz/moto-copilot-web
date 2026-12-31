@@ -1,4 +1,4 @@
-/** Ruta de montaña al amanecer. Es decorativa. */
+/** Mountain road at dawn. Decorative. */
 export function Landscape() {
   return (
     <svg viewBox="0 0 900 250" aria-hidden className="block h-auto w-full rounded-[18px]">

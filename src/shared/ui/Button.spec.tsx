@@ -3,18 +3,18 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { Button } from './Button'
 
-test('no envía un formulario si no se lo piden', () => {
-  render(<Button>Fuentes</Button>)
-  expect(screen.getByRole('button', { name: 'Fuentes' })).toHaveAttribute('type', 'button')
+test('does not submit a form unless asked to', () => {
+  render(<Button>Sources</Button>)
+  expect(screen.getByRole('button', { name: 'Sources' })).toHaveAttribute('type', 'button')
 })
 
-test('avisa el clic, salvo que esté deshabilitado', async () => {
+test('reports the click, unless it is disabled', async () => {
   const onClick = vi.fn()
-  const { rerender } = render(<Button onClick={onClick}>Enviar</Button>)
+  const { rerender } = render(<Button onClick={onClick}>Send</Button>)
   await userEvent.click(screen.getByRole('button'))
   rerender(
     <Button onClick={onClick} disabled>
-      Enviar
+      Send
     </Button>,
   )
   await userEvent.click(screen.getByRole('button'))

@@ -24,7 +24,7 @@ function open(path: string) {
 
 const input = () => screen.getByRole('textbox', { name: 'Your message' })
 
-test('una pregunta de ejemplo crea la conversación, la abre y muestra la respuesta', async () => {
+test('an example question creates the conversation, opens it and shows the answer', async () => {
   mockApi()
   const stream = openStream()
   const sent = onSend(stream.response)
@@ -33,15 +33,15 @@ test('una pregunta de ejemplo crea la conversación, la abre y muestra la respue
 
   expect(await screen.findByRole('button', { name: 'Stop' })).toBeVisible()
   expect(window.location.pathname).toBe(`/c/${CONVERSATION_ID}`)
-  await act(() => stream.send(started, delta('Depende.')))
-  expect(await screen.findByText('Depende.')).toBeVisible()
-  // La API ya tiene el intercambio cuando la pantalla lo vuelve a pedir.
+  await act(() => stream.send(started, delta('It depends.')))
+  expect(await screen.findByText('It depends.')).toBeVisible()
+  // The API already has the exchange when the screen requests it again.
   mockApi([
     chatMessage({
       content: 'How often should I change the oil?',
       client_message_id: sent[0]?.client_message_id ?? null,
     }),
-    chatMessage({ id: 'a1', role: 'assistant', content: 'Depende.' }),
+    chatMessage({ id: 'a1', role: 'assistant', content: 'It depends.' }),
   ])
   await act(async () => {
     await stream.send(completed)
@@ -51,51 +51,51 @@ test('una pregunta de ejemplo crea la conversación, la abre y muestra la respue
   expect(sent).toMatchObject([{ content: 'How often should I change the oil?' }])
 })
 
-test('si no se puede crear la conversación, avisa y conserva el texto', async () => {
+test('if the conversation cannot be created, it says so and keeps the text', async () => {
   mockApi([], [])
   server.use(http.post('/v1/conversations', () => problem('STORAGE_UNAVAILABLE', 503)))
   open('/')
-  await userEvent.type(input(), 'Hola{Enter}')
+  await userEvent.type(input(), 'Hello{Enter}')
   expect(await screen.findByRole('alert')).toHaveTextContent("I couldn't send your message")
-  expect(input()).toHaveValue('Hola')
+  expect(input()).toHaveValue('Hello')
 })
 
-test('al recargar una conversación se ven su título, su historial y cuál está activa', async () => {
+test('reloading a conversation shows its title, its history and which one is active', async () => {
   mockApi([
-    chatMessage({ content: '¿Qué tal la KTM?' }),
-    chatMessage({ role: 'assistant', content: 'Es ágil.' }),
+    chatMessage({ content: 'How is the KTM?' }),
+    chatMessage({ role: 'assistant', content: 'It is agile.' }),
   ])
   open(`/c/${CONVERSATION_ID}`)
-  expect(await screen.findByText('Es ágil.')).toBeVisible()
-  expect(screen.getByRole('heading', { level: 1, name: 'Consulta sobre la KTM' })).toBeVisible()
+  expect(await screen.findByText('It is agile.')).toBeVisible()
+  expect(screen.getByRole('heading', { level: 1, name: 'A question about the KTM' })).toBeVisible()
   const list = screen.getByRole('navigation', { name: 'Conversations' })
-  expect(within(list).getByRole('link', { name: 'Consulta sobre la KTM' })).toHaveAttribute(
+  expect(within(list).getByRole('link', { name: 'A question about the KTM' })).toHaveAttribute(
     'aria-current',
     'page',
   )
 })
 
-test('cambiar de conversación no corta la respuesta', async () => {
+test('switching conversations does not cut the answer', async () => {
   const other = '22222222-2222-4222-8222-222222222222'
-  mockApi([], [conversation(), conversation({ id: other, title: 'Otra' })])
+  mockApi([], [conversation(), conversation({ id: other, title: 'Another' })])
   const stream = openStream()
   onSend(stream.response)
   open(`/c/${CONVERSATION_ID}`)
   await waitFor(() => {
     expect(screen.queryByText('Loading the conversation')).not.toBeInTheDocument()
   })
-  await userEvent.type(input(), 'Hola{Enter}')
-  await act(() => stream.send(started, delta('Uno ')))
-  await userEvent.click(screen.getByRole('link', { name: 'Otra' }))
+  await userEvent.type(input(), 'Hello{Enter}')
+  await act(() => stream.send(started, delta('One ')))
+  await userEvent.click(screen.getByRole('link', { name: 'Another' }))
   await waitFor(() => {
-    expect(screen.queryByText('Uno')).not.toBeInTheDocument()
+    expect(screen.queryByText('One')).not.toBeInTheDocument()
   })
-  await act(() => stream.send(delta('dos')))
-  await userEvent.click(screen.getByRole('link', { name: 'Consulta sobre la KTM' }))
-  expect(await screen.findByText('Uno dos')).toBeVisible()
+  await act(() => stream.send(delta('two')))
+  await userEvent.click(screen.getByRole('link', { name: 'A question about the KTM' }))
+  expect(await screen.findByText('One two')).toBeVisible()
 })
 
-test('una conversación que no existe ofrece empezar otra', async () => {
+test('a missing conversation offers to start another', async () => {
   mockApi()
   server.use(
     http.get('/v1/conversations/:id/messages', () => problem('CONVERSATION_NOT_FOUND', 404)),
@@ -111,7 +111,7 @@ test('una conversación que no existe ofrece empezar otra', async () => {
   ).toBeVisible()
 })
 
-test('si falla la lista, se puede volver a pedir', async () => {
+test('if the list fails, it can be requested again', async () => {
   mockApi()
   let failures = 1
   server.use(
@@ -121,12 +121,12 @@ test('si falla la lista, se puede volver a pedir', async () => {
   )
   open('/')
   await userEvent.click(await screen.findByRole('button', { name: 'Retry' }))
-  expect(await screen.findByRole('link', { name: 'Consulta sobre la KTM' })).toBeVisible()
+  expect(await screen.findByRole('link', { name: 'A question about the KTM' })).toBeVisible()
 })
 
-test('abrir otra conversación mientras se crea una no cambia de pantalla', async () => {
+test('opening another conversation while one is created does not change screens', async () => {
   const other = '22222222-2222-4222-8222-222222222222'
-  mockApi([], [conversation({ id: other, title: 'Otra' })])
+  mockApi([], [conversation({ id: other, title: 'Another' })])
   const sent = onSend(openStream().response)
   server.use(
     http.post('/v1/conversations', async () => {
@@ -135,17 +135,17 @@ test('abrir otra conversación mientras se crea una no cambia de pantalla', asyn
     }),
   )
   open('/')
-  const link = await screen.findByRole('link', { name: 'Otra' })
+  const link = await screen.findByRole('link', { name: 'Another' })
   await userEvent.click(screen.getByRole('button', { name: /the oil/ }))
   await userEvent.click(link)
-  // El mensaje se envía igual.
+  // The message is sent anyway.
   await waitFor(() => {
     expect(sent).toHaveLength(1)
   })
   expect(window.location.pathname).toBe(`/c/${other}`)
 })
 
-test('un mensaje que falló sigue a la vista al enviar otro', async () => {
+test('a failed message stays in view when another is sent', async () => {
   mockApi()
   const stream = openStream()
   onSend(() => HttpResponse.error(), stream.response)
@@ -153,16 +153,16 @@ test('un mensaje que falló sigue a la vista al enviar otro', async () => {
   await waitFor(() => {
     expect(screen.queryByText('Loading the conversation')).not.toBeInTheDocument()
   })
-  await userEvent.type(input(), 'Primero{Enter}')
+  await userEvent.type(input(), 'First{Enter}')
   expect(await screen.findByText('The connection was lost.')).toBeVisible()
-  await userEvent.type(input(), 'Segundo{Enter}')
-  await act(() => stream.send(started, delta('Uno'), completed))
+  await userEvent.type(input(), 'Second{Enter}')
+  await act(() => stream.send(started, delta('One'), completed))
   expect(await screen.findByRole('button', { name: 'Send' })).toBeVisible()
-  expect(screen.getByText('Primero')).toBeVisible()
+  expect(screen.getByText('First')).toBeVisible()
   expect(screen.getByText('Not sent')).toBeVisible()
 })
 
-test('fuera de tema propone preguntas, y elegir una sigue la conversación', async () => {
+test('off topic suggests questions, and choosing one continues the conversation', async () => {
   const reply = 'I can only help with motorcycles.'
   mockApi([
     chatMessage({ content: 'Give me a fried egg recipe' }),
@@ -176,7 +176,7 @@ test('fuera de tema propone preguntas, y elegir una sigue la conversación', asy
   await waitFor(() => {
     expect(sent.map((m) => m.content)).toEqual([question])
   })
-  // La pregunta quedó como mensaje y los botones se fueron.
+  // The question became a message and the buttons are gone.
   expect(screen.getByText(question)).toBeVisible()
   expect(screen.queryByRole('button', { name: question })).not.toBeInTheDocument()
 })

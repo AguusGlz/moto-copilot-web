@@ -1,10 +1,10 @@
 const listeners = new Set<() => void>()
 let width = 1280
 
-/** jsdom no implementa `matchMedia`. Esta versión solo entiende `(max-width: Npx)`. */
+/** jsdom does not implement `matchMedia`. This version only understands `(max-width: Npx)`. */
 function matches(query: string): boolean {
   const max = /^\(max-width: (\d+)px\)$/.exec(query)?.[1]
-  if (max === undefined) throw new Error(`Consulta no admitida en los tests: ${query}`)
+  if (max === undefined) throw new Error(`Query not supported in tests: ${query}`)
   return width <= Number(max)
 }
 

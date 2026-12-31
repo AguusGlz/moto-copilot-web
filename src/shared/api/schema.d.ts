@@ -68,9 +68,9 @@ export interface paths {
         put?: never;
         /**
          * Stop Message
-         * @description Detiene la respuesta a un mensaje y espera a que se guarde lo escrito.
+         * @description Stops the answer to a message and waits until what was written is saved.
          *
-         *     Cortar la conexión también la detiene, pero un proxy puede no avisar del corte.
+         *     Closing the connection also stops it, but a proxy may not report the closing.
          */
         post: operations["stop_message_v1_conversations__conversation_id__messages_stop_post"];
         delete?: never;
@@ -339,7 +339,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Un evento SSE por cada avance */
+            /** @description One SSE event per step */
             200: {
                 headers: {
                     [name: string]: unknown;

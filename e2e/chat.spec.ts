@@ -4,7 +4,7 @@ const input = (page: Page) => page.getByRole('textbox', { name: 'Your message' }
 const sendButton = (page: Page) => page.getByRole('button', { name: 'Send' })
 const stopButton = (page: Page) => page.getByRole('button', { name: 'Stop' })
 const thread = (page: Page) => page.getByTestId('thread')
-/** Final de la respuesta que da la API simulada. */
+/** End of the answer given by the simulated API. */
 const ENDING = 'LLM_PROVIDER=claude.'
 
 async function ask(page: Page, question: string) {
@@ -12,12 +12,12 @@ async function ask(page: Page, question: string) {
   await input(page).press('Enter')
 }
 
-test('enviar, ver llegar la respuesta y encontrarla al recargar', async ({ page }) => {
+test('send, watch the answer arrive and find it after reloading', async ({ page }) => {
   await page.goto('/')
   await ask(page, 'E2E: which motorcycle suits me?')
 
   await expect(page).toHaveURL(/\/c\/[0-9a-f-]{36}$/)
-  // Llega de a poco: se ve el principio cuando todavía falta el final.
+  // It arrives bit by bit: the start shows while the end is still missing.
   await expect(thread(page).getByText('This is a')).toBeVisible()
   await expect(stopButton(page)).toBeVisible()
   await expect(thread(page).getByText(ENDING).first()).toBeVisible()
@@ -31,20 +31,20 @@ test('enviar, ver llegar la respuesta y encontrarla al recargar', async ({ page 
   await expect(thread(page).getByText(ENDING)).toBeVisible()
 })
 
-test('detener conserva lo recibido y permite seguir', async ({ page }) => {
+test('stopping keeps what arrived and lets the chat go on', async ({ page }) => {
   await page.goto('/')
-  await ask(page, 'E2E: detener')
+  await ask(page, 'E2E: stop')
   await expect(thread(page).getByText('This is a')).toBeVisible()
   await stopButton(page).click()
   await expect(page.getByText('Answer stopped')).toBeVisible()
   await expect(thread(page).getByText(ENDING)).toHaveCount(0)
   await expect(sendButton(page)).toBeVisible()
 
-  // Apenas se detiene se puede preguntar otra cosa.
-  await ask(page, 'E2E: enseguida')
+  // As soon as it stops, something else can be asked.
+  await ask(page, 'E2E: right away')
   await expect(thread(page).getByText(ENDING).first()).toBeVisible()
 
-  // El servidor también la guardó como detenida.
+  // The server also saved it as stopped.
   await expect(async () => {
     await page.reload()
     await expect(page.getByText('Answer stopped')).toBeVisible({ timeout: 1000 })
@@ -54,7 +54,7 @@ test('detener conserva lo recibido y permite seguir', async ({ page }) => {
   await expect(thread(page).getByText(ENDING).first()).toBeVisible()
 })
 
-test('si se corta la conexión, avisa y se puede reintentar', async ({ page }) => {
+test('a lost connection is reported and can be retried', async ({ page }) => {
   await page.goto('/')
   await page.route('**/messages', (route) =>
     route.request().method() === 'POST' ? route.abort() : route.fallback(),
@@ -70,7 +70,7 @@ test('si se corta la conexión, avisa y se puede reintentar', async ({ page }) =
   await expect(thread(page).getByText('E2E: no connection')).toHaveCount(1)
 })
 
-test('un doble clic en Enviar manda un solo mensaje y no lo detiene', async ({ page }) => {
+test('a double click on Send sends one message and does not stop it', async ({ page }) => {
   await page.goto('/')
   await input(page).fill('E2E: double click')
   await sendButton(page).dblclick()
@@ -78,7 +78,7 @@ test('un doble clic en Enviar manda un solo mensaje y no lo detiene', async ({ p
   await expect(thread(page).getByText('E2E: double click')).toHaveCount(1)
 })
 
-test('la pantalla no se desborda a lo ancho', async ({ page }) => {
+test('the page does not overflow sideways', async ({ page }) => {
   await page.goto('/')
   await ask(page, `E2E: ${'verylong'.repeat(30)}`)
   await expect(thread(page).getByText(ENDING).first()).toBeVisible()
@@ -88,7 +88,7 @@ test('la pantalla no se desborda a lo ancho', async ({ page }) => {
   expect(overflow).toBe(0)
 })
 
-test('rechaza un tema ajeno y la conversación sigue con motos', async ({ page }) => {
+test('declines an unrelated topic and the chat goes on with motorcycles', async ({ page }) => {
   await page.goto('/')
   await ask(page, 'E2E: give me a fried egg recipe')
   const rejection = thread(page).getByText('I can only help with motorcycles').first()

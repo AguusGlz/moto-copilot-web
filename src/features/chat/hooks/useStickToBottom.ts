@@ -3,9 +3,9 @@ import { useLayoutEffect, useRef, type RefObject } from 'react'
 const MARGIN_PX = 48
 
 /**
- * Sigue el final de una lista que crece, salvo que el usuario haya subido a leer.
+ * Follows the end of a growing list, unless the user has scrolled up to read.
  *
- * Con un `jumpKey` nuevo baja siempre: por ejemplo, al enviar un mensaje.
+ * A new `jumpKey` always scrolls down: for example, when sending a message.
  */
 export function useStickToBottom(
   ref: RefObject<HTMLElement | null>,

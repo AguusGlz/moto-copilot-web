@@ -8,10 +8,10 @@ const EVENT_TYPES: readonly string[] = [
 ] satisfies ChatEvent['type'][]
 
 /**
- * Lee eventos SSE de una respuesta.
+ * Reads SSE events from a response.
  *
- * Un paquete de red puede traer medio evento, varios juntos o una letra cortada
- * al medio. Los eventos desconocidos se ignoran: la API puede sumar otros.
+ * A network packet can bring half an event, several together or a character cut
+ * in half. Unknown events are ignored: the API may add new ones.
  */
 export async function* parseSse(stream: ReadableStream<Uint8Array>): AsyncGenerator<ChatEvent> {
   const reader = stream.getReader()
@@ -30,7 +30,7 @@ export async function* parseSse(stream: ReadableStream<Uint8Array>): AsyncGenera
       }
     }
   } finally {
-    // Si quien lee deja de hacerlo, se corta el pedido.
+    // If the reader stops, the request is aborted.
     await reader.cancel().catch(() => undefined)
   }
 }

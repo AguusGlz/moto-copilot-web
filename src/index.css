@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Colores del prototipo. Claro u oscuro según el sistema. */
+/* Prototype colors. Light or dark, following the system. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fff, #0d1c1f);
@@ -51,7 +51,7 @@
   }
 }
 
-/* Respuestas del asistente: las etiquetas las genera el Markdown. */
+/* Assistant answers: the tags are generated from Markdown. */
 @layer components {
   .markdown {
     overflow-wrap: anywhere;
@@ -130,7 +130,7 @@
       border-top: 1px solid var(--line);
     }
 
-    /* Al desplazar la tabla se sigue viendo de qué es cada fila. */
+    /* When the table scrolls, what each row is about stays visible. */
     tr > :first-child {
       position: sticky;
       left: 0;
