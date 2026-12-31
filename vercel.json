@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    {
+      "src": "/v1/(.*)",
+      "dest": "${API_URL}/v1/$1",
+      "env": ["API_URL"],
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": { "key": "x-vercel-protection-bypass" },
+          "args": "$API_BYPASS_SECRET",
+          "env": ["API_BYPASS_SECRET"]
+        }
+      ]
+    },
+    { "handle": "filesystem" },
+    { "src": "/(?!assets/).*", "dest": "/index.html" }
+  ]
+}
