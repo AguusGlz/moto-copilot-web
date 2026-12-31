@@ -12,11 +12,31 @@ El diseño completo está en [`moto-copilot-api`](https://github.com/AguusGlz/mo
 
 _Respuesta de ejemplo. Por defecto, la API contesta con un texto simulado._
 
+Un tema ajeno se rechaza sin cortar la conversación:
+
+![Rechazo de una receta, con tres preguntas de motos para seguir](docs/img/fuera-de-tema.png)
+
+En el celular:
+
+<img src="docs/img/celular.png" alt="La misma conversación en un celular" width="300">
+
 ## Cómo levantarlo
 
-Hace falta [Node.js](https://nodejs.org/) 26.
+Hacen falta [Node.js](https://nodejs.org/) 26 y [Docker](https://docs.docker.com/get-started/get-docker/), para la API.
+
+Primero, la API. Por defecto usa respuestas simuladas, sin clave ni costo:
 
 ```bash
+git clone https://github.com/AguusGlz/moto-copilot-api
+cd moto-copilot-api
+docker compose up --build
+```
+
+Después, en otra terminal, el front:
+
+```bash
+git clone https://github.com/AguusGlz/moto-copilot-web
+cd moto-copilot-web
 npm install
 npm run dev
 ```
