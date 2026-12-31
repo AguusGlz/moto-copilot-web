@@ -4,7 +4,7 @@ Front de Moto Copilot, un chat especializado en motos que ayuda a elegir cuál c
 
 ## Estado
 
-En desarrollo. Ya se puede conversar: la respuesta llega de a poco, se puede detener o reintentar, y el historial queda guardado. Lo próximo es el rechazo de temas ajenos a las motos.
+En desarrollo. Ya se puede conversar: la respuesta llega de a poco, se puede detener o reintentar, y el historial queda guardado. Si le preguntan por otro tema, lo dice y propone preguntas de motos.
 
 El diseño completo está en [`moto-copilot-api`](https://github.com/AguusGlz/moto-copilot-api), junto con el backend. Ver [Frontend](https://github.com/AguusGlz/moto-copilot-api/blob/develop/docs/design/04-frontend.md).
 

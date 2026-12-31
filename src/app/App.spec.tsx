@@ -158,3 +158,22 @@ test('un mensaje que falló sigue a la vista al enviar otro', async () => {
   expect(screen.getByText('Primero')).toBeVisible()
   expect(screen.getByText('No se envió')).toBeVisible()
 })
+
+test('fuera de tema propone preguntas, y elegir una sigue la conversación', async () => {
+  const reply = 'Solo puedo ayudarte con motos.'
+  mockApi([
+    chatMessage({ content: 'Dame la receta del huevo frito' }),
+    chatMessage({ role: 'assistant', content: reply, status: 'off_topic' }),
+  ])
+  const sent = onSend(openStream().response)
+  open(`/c/${CONVERSATION_ID}`)
+  expect(await screen.findByText(reply)).toBeVisible()
+  const question = '¿Qué moto me conviene?'
+  await userEvent.click(screen.getByRole('button', { name: question }))
+  await waitFor(() => {
+    expect(sent.map((m) => m.content)).toEqual([question])
+  })
+  // La pregunta quedó como mensaje y los botones se fueron.
+  expect(screen.getByText(question)).toBeVisible()
+  expect(screen.queryByRole('button', { name: question })).not.toBeInTheDocument()
+})

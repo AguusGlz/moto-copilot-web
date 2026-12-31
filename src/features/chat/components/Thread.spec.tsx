@@ -20,7 +20,7 @@ function measure(element: HTMLElement) {
 }
 
 function renderThread(state: ChatState) {
-  const props = { history: [], onRetry: vi.fn() }
+  const props = { history: [], onRetry: vi.fn(), onAsk: vi.fn() }
   const view = render(<Thread {...props} state={state} />)
   const thread = screen.getByTestId('thread')
   measure(thread)
@@ -65,7 +65,7 @@ test('no repite el mensaje en curso si el servidor ya lo guardó', () => {
     chatMessage({ content: 'Anterior' }),
     chatMessage({ content: 'Hola', client_message_id: 'm1' }),
   ]
-  render(<Thread history={history} state={streaming('Uno')} onRetry={vi.fn()} />)
+  render(<Thread history={history} state={streaming('Uno')} onRetry={vi.fn()} onAsk={vi.fn()} />)
   expect(screen.getByText('Anterior')).toBeVisible()
   expect(screen.getAllByText('Hola')).toHaveLength(1)
 })
@@ -73,7 +73,7 @@ test('no repite el mensaje en curso si el servidor ya lo guardó', () => {
 test('una falla se avisa y se puede reintentar', async () => {
   const onRetry = vi.fn()
   const state: ChatState = { ...streaming('Uno'), status: 'error', errorCode: 'NETWORK' }
-  render(<Thread history={[]} state={state} onRetry={onRetry} />)
+  render(<Thread history={[]} state={state} onRetry={onRetry} onAsk={vi.fn()} />)
   expect(screen.getByRole('alert')).toHaveTextContent('Se cortó la conexión.')
   expect(screen.getByText('Uno')).toBeVisible()
   await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
