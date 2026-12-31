@@ -6,14 +6,16 @@ import { before } from '../model/history'
 import type { ChatState } from '../model/reducer'
 import type { ChatMessage } from '../model/types'
 import { Message } from './Message'
+import { OffTopicExamples } from './OffTopicExamples'
 
 interface ThreadProps {
   history: ChatMessage[]
   state: ChatState
   onRetry: () => void
+  onAsk: (question: string) => void
 }
 
-export function Thread({ history, state, onRetry }: ThreadProps) {
+export function Thread({ history, state, onRetry, onAsk }: ThreadProps) {
   const { status, message, text, errorCode, answer, abandoned } = state
   const shown = useMemo(() => before(history, message), [history, message])
   // Si la API llegó a guardarlo, ya está en el historial.
@@ -26,6 +28,8 @@ export function Thread({ history, state, onRetry }: ThreadProps) {
     `${String(shown.length)}-${String(text.length)}-${status}`,
     message?.clientMessageId,
   )
+  // Solo en el último mensaje: después de seguir la charla ya no hacen falta.
+  const offTopic = !message && !unsent.length && shown.at(-1)?.status === 'off_topic'
   const notice = errorNotice(errorCode)
 
   return (
@@ -39,6 +43,7 @@ export function Thread({ history, state, onRetry }: ThreadProps) {
         {shown.map((m) => (
           <Message key={m.id} role={m.role} content={m.content} stopped={m.status === 'stopped'} />
         ))}
+        {offTopic && <OffTopicExamples onAsk={onAsk} />}
         {unsent.map((m) => (
           <div key={m.clientMessageId}>
             <Message role="user" content={m.content} />

@@ -34,7 +34,7 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
   return (
     <>
       {data ? (
-        <Thread history={data} state={state} onRetry={retry} />
+        <Thread history={data} state={state} onRetry={retry} onAsk={send} />
       ) : (
         <p role="status" className="flex-1 px-6 py-7 text-center text-soft">
           Cargando la conversación

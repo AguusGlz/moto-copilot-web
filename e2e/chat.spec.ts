@@ -87,3 +87,18 @@ test('la pantalla no se desborda a lo ancho', async ({ page }) => {
   )
   expect(overflow).toBe(0)
 })
+
+test('rechaza un tema ajeno y la conversación sigue con motos', async ({ page }) => {
+  await page.goto('/')
+  await ask(page, 'E2E: dame la receta del huevo frito')
+  const rejection = thread(page).getByText('Solo puedo ayudarte con motos').first()
+  await expect(rejection).toBeVisible()
+  await expect(thread(page).getByText(ENDING)).toHaveCount(0)
+
+  await page.reload()
+  await expect(rejection).toBeVisible()
+  const url = page.url()
+  await page.getByRole('button', { name: '¿Cada cuánto cambio el aceite?' }).click()
+  await expect(thread(page).getByText(ENDING).first()).toBeVisible()
+  expect(page.url()).toBe(url)
+})
