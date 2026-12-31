@@ -164,3 +164,24 @@ test('detener conserva lo recibido como respuesta detenida', async () => {
     ['Uno', 'stopped'],
   ])
 })
+
+test('detener cuando ya terminó no la marca como detenida', async () => {
+  const { chat, saved } = setup()
+  const stream = openStream()
+  onSend(stream.response)
+  act(() => {
+    chat().send('Hola')
+  })
+  // La conexión sigue abierta después del último evento.
+  await act(() => stream.send(started, delta('Uno'), completed))
+  await waitFor(() => {
+    expect(saved()).toHaveLength(2)
+  })
+  act(() => {
+    chat().stop()
+  })
+  await waitFor(() => {
+    expect(chat().state.status).toBe('idle')
+  })
+  expect(chat().state.answer).toBe('Uno')
+})

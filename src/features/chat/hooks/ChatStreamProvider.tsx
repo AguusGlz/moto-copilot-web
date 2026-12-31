@@ -68,6 +68,8 @@ export function ChatStreamProvider({ children }: { children: ReactNode }) {
               status: outcome === 'off_topic' ? 'off_topic' : 'complete',
             })
             completed = true
+            // Lo que pase después, un corte o un clic en Detener, ya no la cambia.
+            break
           } else {
             throw new ApiError(event.data.code)
           }
