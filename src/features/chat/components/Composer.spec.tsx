@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { Composer } from './Composer'
 
-const input = () => screen.getByRole('textbox', { name: 'Tu mensaje' })
+const input = () => screen.getByRole('textbox', { name: 'Your message' })
 const accept = () => vi.fn<(content: string) => boolean>(() => true)
 
 test('Enter envía y Shift+Enter agrega una línea', async () => {
@@ -26,7 +26,7 @@ test('un texto solo con espacios no se envía', async () => {
   const onSend = accept()
   render(<Composer busy={false} onSend={onSend} />)
   await userEvent.type(input(), '   {Enter}')
-  await userEvent.click(screen.getByRole('button', { name: 'Enviar' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }))
   expect(onSend).not.toHaveBeenCalled()
 })
 
@@ -43,7 +43,7 @@ test('durante la respuesta, Enviar pasa a Detener y se puede ir escribiendo', as
   await userEvent.type(input(), 'Otra{Enter}')
   expect(onSend).not.toHaveBeenCalled()
   expect(input()).toHaveValue('Otra')
-  await userEvent.click(screen.getByRole('button', { name: 'Detener' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Stop' }))
   expect(onStop).toHaveBeenCalledOnce()
 })
 
@@ -55,7 +55,7 @@ test('un doble clic envía una vez y no detiene la respuesta', async () => {
   })
   const view = render(<Composer busy={false} onSend={onSend} onStop={onStop} />)
   await userEvent.type(input(), 'Hola')
-  await userEvent.dblClick(screen.getByRole('button', { name: 'Enviar' }))
+  await userEvent.dblClick(screen.getByRole('button', { name: 'Send' }))
   expect(onSend).toHaveBeenCalledOnce()
   expect(onStop).not.toHaveBeenCalled()
 })

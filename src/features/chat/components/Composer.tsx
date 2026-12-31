@@ -43,8 +43,8 @@ export function Composer({ busy, onSend, onStop }: ComposerProps) {
         <textarea
           ref={inputRef}
           autoFocus={!touch}
-          aria-label="Tu mensaje"
-          placeholder="Preguntá sobre motos"
+          aria-label="Your message"
+          placeholder="Ask about motorcycles"
           rows={1}
           maxLength={MAX_LENGTH}
           value={content}
@@ -55,7 +55,7 @@ export function Composer({ busy, onSend, onStop }: ComposerProps) {
           className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 outline-none placeholder:text-soft"
         />
         <Button variant={busy ? 'outline' : 'primary'} onClick={onClick}>
-          {busy && onStop ? 'Detener' : 'Enviar'}
+          {busy && onStop ? 'Stop' : 'Send'}
         </Button>
       </div>
     </div>

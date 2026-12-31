@@ -15,7 +15,7 @@ export function AppRoutes() {
 
 function Home() {
   return (
-    <Layout title="Nueva conversación" sidebar={<ConversationList />}>
+    <Layout title="New conversation" sidebar={<ConversationList />}>
       <HomePage />
     </Layout>
   )
@@ -24,7 +24,7 @@ function Home() {
 function Chat() {
   const { id = '' } = useParams()
   const { data } = useQuery(conversationsQuery)
-  const title = data?.find((conversation) => conversation.id === id)?.title ?? 'Conversación'
+  const title = data?.find((conversation) => conversation.id === id)?.title ?? 'Conversation'
   return (
     <Layout title={title} sidebar={<ConversationList />}>
       {/* Con `key`, cada conversación tiene su propio borrador y posición. */}

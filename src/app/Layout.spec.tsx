@@ -15,14 +15,14 @@ function renderLayout() {
   )
 }
 
-const sidebar = () => screen.queryByRole('complementary', { name: 'Menú principal' })
-const menuButton = () => screen.getByRole('button', { name: 'Menú' })
+const sidebar = () => screen.queryByRole('complementary', { name: 'Main menu' })
+const menuButton = () => screen.getByRole('button', { name: 'Menu' })
 
 describe('en pantalla ancha', () => {
   test('muestra la marca, la conversación nueva y el contenido', () => {
     renderLayout()
     expect(screen.getByText('Moto Copilot')).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Nueva conversación' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'New conversation' })).toHaveAttribute('href', '/')
     expect(screen.getByRole('heading', { level: 1, name: 'Consulta sobre la KTM' })).toBeVisible()
     expect(screen.getByRole('main')).toContainElement(screen.getByText('Contenido'))
   })
@@ -30,7 +30,7 @@ describe('en pantalla ancha', () => {
   test('la barra está siempre a la vista, sin botón de menú', () => {
     renderLayout()
     expect(sidebar()).toBeVisible()
-    expect(screen.queryByRole('button', { name: 'Menú' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument()
   })
 })
 
@@ -61,7 +61,7 @@ describe('en pantalla angosta', () => {
   })
 
   test.each([
-    ['el botón Cerrar', () => screen.getByRole('button', { name: 'Cerrar' })],
+    ['el botón Cerrar', () => screen.getByRole('button', { name: 'Close' })],
     ['otra conversación', () => screen.getByRole('link', { name: 'Otra conversación' })],
     ['un toque afuera', () => screen.getByTestId('backdrop')],
   ])('se cierra con %s', async (_, target) => {

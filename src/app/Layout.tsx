@@ -57,7 +57,7 @@ export function Layout({ title, sidebar, children }: LayoutProps) {
       {(!narrow || open) && (
         <aside
           id={SIDEBAR_ID}
-          aria-label="Menú principal"
+          aria-label="Main menu"
           className={`flex flex-col gap-1 overflow-y-auto bg-side px-3 py-4.5 text-side-ink ${
             narrow ? 'fixed inset-y-0 left-0 z-20 w-[78%]' : 'w-61 shrink-0'
           }`}
@@ -71,7 +71,7 @@ export function Layout({ title, sidebar, children }: LayoutProps) {
                 onClick={close}
                 className="min-h-11 rounded-lg px-3.5 hover:bg-white/10"
               >
-                Cerrar
+                Close
               </button>
             )}
           </div>
@@ -79,7 +79,7 @@ export function Layout({ title, sidebar, children }: LayoutProps) {
             to="/"
             className="mb-2 flex min-h-11 shrink-0 items-center rounded-lg bg-white px-3.5 font-semibold text-[#12373d] hover:bg-[#dfeceb]"
           >
-            Nueva conversación
+            New conversation
           </Link>
           {sidebar}
         </aside>
@@ -100,7 +100,7 @@ export function Layout({ title, sidebar, children }: LayoutProps) {
                 setOpen(true)
               }}
             >
-              Menú
+              Menu
             </Button>
           )}
           <h1 className="line-clamp-2 min-w-0 flex-1 wrap-anywhere font-title text-[21px] leading-tight font-bold">

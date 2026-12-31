@@ -8,13 +8,13 @@ export function ConversationList() {
   if (isError && !data) {
     return (
       <div className="px-3.5 py-2 text-[15px]">
-        <p>No pude cargar tus conversaciones.</p>
+        <p>I couldn&apos;t load your conversations.</p>
         <button
           type="button"
           onClick={() => void refetch()}
           className="min-h-11 underline underline-offset-4"
         >
-          Reintentar
+          Retry
         </button>
       </div>
     )
@@ -23,7 +23,7 @@ export function ConversationList() {
   return (
     <nav aria-labelledby="conversations-title">
       <h2 id="conversations-title" className="px-3.5 pt-2.5 pb-0.5 text-sm text-[#a9c4c2]">
-        Conversaciones
+        Conversations
       </h2>
       <ul className="flex flex-col gap-1">
         {data.map(({ id, title }) => (
