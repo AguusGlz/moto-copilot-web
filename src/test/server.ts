@@ -73,3 +73,15 @@ export function onSend(...responses: (() => Response)[]) {
   )
   return sent
 }
+
+/** Registra los pedidos de detener. */
+export function onStop(respond: () => Response = () => new HttpResponse(null, { status: 204 })) {
+  const stopped: string[] = []
+  server.use(
+    http.post('/v1/conversations/:id/messages/stop', async ({ request }) => {
+      stopped.push(((await request.json()) as { client_message_id: string }).client_message_id)
+      return respond()
+    }),
+  )
+  return stopped
+}

@@ -1,12 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
 import { ApiError, NETWORK, toApiError } from '../../../shared/api/problem'
-import { sendMessage } from '../api/chatApi'
+import { sendMessage, stopMessage } from '../api/chatApi'
 import { conversationsQuery, messagesQuery } from '../api/queries'
 import { withAnswer } from '../model/history'
 import { chatReducer, initialChatState, type ChatAction, type ChatState } from '../model/reducer'
 import type { ChatMessage, OutgoingMessage } from '../model/types'
 import { ChatStreamContext } from './chatStreamContext'
+
+/** Distingue el botón Detener de cerrar la aplicación. */
+const STOPPED = 'stopped'
 
 type States = Partial<Record<string, ChatState>>
 
@@ -78,11 +81,18 @@ export function ChatStreamProvider({ children }: { children: ReactNode }) {
         dispatch([id, { type: 'complete' }])
         void queryClient.invalidateQueries({ queryKey })
       } catch (error) {
+        if (controller.signal.aborted && controller.signal.reason !== STOPPED) return
         if (controller.signal.aborted) {
-          // No se vuelve a pedir el historial: el servidor puede no haberlo guardado aún.
           await save({ id: `stopped-${message.clientMessageId}`, status: 'stopped' })
+          const confirmed = await stopMessage(id, message).then(
+            () => true,
+            () => false,
+          )
           dispatch([id, { type: 'stop' }])
-          if (!queryClient.getQueryData(queryKey)) void queryClient.invalidateQueries({ queryKey })
+          // Sin confirmación, el servidor puede no haberlo guardado aún.
+          if (confirmed || !queryClient.getQueryData(queryKey)) {
+            void queryClient.invalidateQueries({ queryKey })
+          }
         } else {
           dispatch([id, { type: 'fail', code: toApiError(error).code }])
           void queryClient.invalidateQueries({ queryKey })
@@ -99,7 +109,7 @@ export function ChatStreamProvider({ children }: { children: ReactNode }) {
       states,
       start: (id: string, message: OutgoingMessage) => void run(id, message),
       stop: (id: string) => {
-        active.current.get(id)?.abort()
+        active.current.get(id)?.abort(STOPPED)
       },
     }),
     [states, run],

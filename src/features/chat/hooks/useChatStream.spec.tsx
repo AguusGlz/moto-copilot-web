@@ -1,5 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
 import type { ReactNode } from 'react'
 import { expect, test } from 'vitest'
 import { createQueryClient } from '../../../shared/api/queryClient'
@@ -10,8 +11,10 @@ import {
   delta,
   mockApi,
   onSend,
+  onStop,
   openStream,
   problem,
+  server,
   started,
 } from '../../../test/server'
 import { messagesQuery } from '../api/queries'
@@ -142,10 +145,11 @@ test('un mensaje que quedó atrás se reintenta como uno nuevo', async () => {
   expect(sent[1]?.client_message_id).not.toBe(sent[0]?.client_message_id)
 })
 
-test('detener conserva lo recibido como respuesta detenida', async () => {
+test('detener avisa a la API y conserva lo recibido', async () => {
   const { chat, saved } = setup()
   const stream = openStream()
-  onSend(stream.response)
+  const sent = onSend(stream.response)
+  const stopped = onStop(() => problem('INTERNAL_ERROR', 500))
   act(() => {
     chat().send('Hola')
   })
@@ -159,10 +163,41 @@ test('detener conserva lo recibido como respuesta detenida', async () => {
   await waitFor(() => {
     expect(chat().state.status).toBe('idle')
   })
+  expect(stopped).toEqual([sent[0]?.client_message_id])
+  // Aunque el aviso falle, no se pierde lo que se leyó.
   expect(saved().map((m) => [m.content, m.status])).toEqual([
     ['Hola', 'complete'],
     ['Uno', 'stopped'],
   ])
+})
+
+test('al confirmarse, muestra lo que guardó la API', async () => {
+  const { chat, saved } = setup()
+  const stream = openStream()
+  onSend(stream.response)
+  onStop()
+  act(() => {
+    chat().send('Hola')
+  })
+  await act(() => stream.send(started, delta('Uno')))
+  await waitFor(() => {
+    expect(chat().state.text).toBe('Uno')
+  })
+  server.use(
+    http.get('/v1/conversations/:id/messages', () =>
+      HttpResponse.json([
+        chatMessage({ content: 'Hola' }),
+        chatMessage({ role: 'assistant', content: 'Uno dos', status: 'stopped' }),
+      ]),
+    ),
+  )
+  act(() => {
+    chat().stop()
+  })
+  await waitFor(() => {
+    expect(chat().state.status).toBe('idle')
+  })
+  expect(saved().at(-1)?.status).toBe('stopped')
 })
 
 test('detener cuando ya terminó no la marca como detenida', async () => {

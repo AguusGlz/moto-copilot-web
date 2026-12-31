@@ -57,6 +57,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/conversations/{conversation_id}/messages/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop Message
+         * @description Detiene la respuesta a un mensaje y espera a que se guarde lo escrito.
+         *
+         *     Cortar la conexión también la detiene, pero un proxy puede no avisar del corte.
+         */
+        post: operations["stop_message_v1_conversations__conversation_id__messages_stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -180,6 +202,14 @@ export interface components {
             agent: string;
             /** Content */
             content: string;
+        };
+        /** StopMessage */
+        StopMessage: {
+            /**
+             * Client Message Id
+             * Format: uuid
+             */
+            client_message_id: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -317,6 +347,39 @@ export interface operations {
                 content: {
                     "text/event-stream": string | components["schemas"]["RunStarted"] | components["schemas"]["MessageDelta"] | components["schemas"]["MessageCompleted"] | components["schemas"]["RunFailed"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_message_v1_conversations__conversation_id__messages_stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopMessage"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
