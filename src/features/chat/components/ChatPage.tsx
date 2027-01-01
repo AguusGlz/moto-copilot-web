@@ -13,19 +13,19 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
   const { state, send, stop, retry } = useChatStream(conversationId)
 
   if (error && !data) {
-    // 422: el identificador de la dirección está mal escrito.
+    // 422: the identifier in the address is malformed.
     const missing = error instanceof ApiError && [404, 422].includes(error.status)
     return (
       <div role="alert" className="mx-auto w-full max-w-190 px-6 py-7 max-[760px]:px-4">
         <p className="mb-4">
-          {missing ? 'No encontré esa conversación.' : 'No pude cargar la conversación.'}
+          {missing ? "I couldn't find that conversation." : "I couldn't load the conversation."}
         </p>
         {missing ? (
           <Link to="/" className="underline underline-offset-4">
-            Empezar una nueva
+            Start a new one
           </Link>
         ) : (
-          <Button onClick={() => void refetch()}>Reintentar</Button>
+          <Button onClick={() => void refetch()}>Retry</Button>
         )}
       </div>
     )
@@ -37,7 +37,7 @@ export function ChatPage({ conversationId }: { conversationId: string }) {
         <Thread history={data} state={state} onRetry={retry} onAsk={send} />
       ) : (
         <p role="status" className="flex-1 px-6 py-7 text-center text-soft">
-          Cargando la conversación
+          Loading the conversation
         </p>
       )}
       <Composer

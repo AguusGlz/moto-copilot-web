@@ -1,4 +1,4 @@
-/** Error de la API o de la red. `code` es el de Problem Details. */
+/** API or network error. `code` is the one from Problem Details. */
 export class ApiError extends Error {
   readonly code: string
   readonly status: number
@@ -11,7 +11,7 @@ export class ApiError extends Error {
   }
 }
 
-/** No hubo respuesta, o se cortó por la mitad. */
+/** There was no response, or it was cut halfway. */
 export const NETWORK = 'NETWORK'
 export const UNKNOWN = 'UNKNOWN'
 
@@ -20,7 +20,7 @@ export function toApiError(error: unknown): ApiError {
 }
 
 export async function readProblem(response: Response): Promise<ApiError> {
-  // Un proxy puede contestar algo que no es JSON.
+  // A proxy may reply with something that is not JSON.
   const body: unknown = await response.json().catch(() => null)
   const code =
     typeof body === 'object' && body !== null && 'code' in body && typeof body.code === 'string'

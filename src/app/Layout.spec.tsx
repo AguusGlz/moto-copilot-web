@@ -8,50 +8,55 @@ import { Layout } from './Layout'
 function renderLayout() {
   render(
     <MemoryRouter>
-      <Layout title="Consulta sobre la KTM" sidebar={<Link to="/c/1">Otra conversación</Link>}>
-        <button>Contenido</button>
+      <Layout
+        title="A question about the KTM"
+        sidebar={<Link to="/c/1">Another conversation</Link>}
+      >
+        <button>Content</button>
       </Layout>
     </MemoryRouter>,
   )
 }
 
-const sidebar = () => screen.queryByRole('complementary', { name: 'Menú principal' })
-const menuButton = () => screen.getByRole('button', { name: 'Menú' })
+const sidebar = () => screen.queryByRole('complementary', { name: 'Main menu' })
+const menuButton = () => screen.getByRole('button', { name: 'Menu' })
 
-describe('en pantalla ancha', () => {
-  test('muestra la marca, la conversación nueva y el contenido', () => {
+describe('on a wide screen', () => {
+  test('shows the brand, the new conversation link and the content', () => {
     renderLayout()
     expect(screen.getByText('Moto Copilot')).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Nueva conversación' })).toHaveAttribute('href', '/')
-    expect(screen.getByRole('heading', { level: 1, name: 'Consulta sobre la KTM' })).toBeVisible()
-    expect(screen.getByRole('main')).toContainElement(screen.getByText('Contenido'))
+    expect(screen.getByRole('link', { name: 'New conversation' })).toHaveAttribute('href', '/')
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'A question about the KTM' }),
+    ).toBeVisible()
+    expect(screen.getByRole('main')).toContainElement(screen.getByText('Content'))
   })
 
-  test('la barra está siempre a la vista, sin botón de menú', () => {
+  test('the sidebar is always in view, with no menu button', () => {
     renderLayout()
     expect(sidebar()).toBeVisible()
-    expect(screen.queryByRole('button', { name: 'Menú' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument()
   })
 })
 
-describe('en pantalla angosta', () => {
-  test('la barra empieza cerrada', () => {
+describe('on a narrow screen', () => {
+  test('the sidebar starts closed', () => {
     setViewportWidth(390)
     renderLayout()
     expect(sidebar()).not.toBeInTheDocument()
     expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
   })
 
-  test('se abre con Menú, toma el foco y bloquea el contenido de atrás', async () => {
+  test('opens with Menu, takes focus and blocks the content behind', async () => {
     setViewportWidth(390)
     renderLayout()
     await userEvent.click(menuButton())
     expect(sidebar()).toBeVisible()
     expect(sidebar()).toContainElement(document.activeElement as HTMLElement)
-    expect(screen.getByText('Contenido').closest('[inert]')).not.toBeNull()
+    expect(screen.getByText('Content').closest('[inert]')).not.toBeNull()
   })
 
-  test('se cierra con Escape y devuelve el foco a Menú', async () => {
+  test('closes with Escape and returns focus to Menu', async () => {
     setViewportWidth(390)
     renderLayout()
     await userEvent.click(menuButton())
@@ -61,10 +66,10 @@ describe('en pantalla angosta', () => {
   })
 
   test.each([
-    ['el botón Cerrar', () => screen.getByRole('button', { name: 'Cerrar' })],
-    ['otra conversación', () => screen.getByRole('link', { name: 'Otra conversación' })],
-    ['un toque afuera', () => screen.getByTestId('backdrop')],
-  ])('se cierra con %s', async (_, target) => {
+    ['the Close button', () => screen.getByRole('button', { name: 'Close' })],
+    ['another conversation', () => screen.getByRole('link', { name: 'Another conversation' })],
+    ['a tap outside', () => screen.getByTestId('backdrop')],
+  ])('closes with %s', async (_, target) => {
     setViewportWidth(390)
     renderLayout()
     await userEvent.click(menuButton())
@@ -72,7 +77,7 @@ describe('en pantalla angosta', () => {
     expect(sidebar()).not.toBeInTheDocument()
   })
 
-  test('al agrandar la pantalla no queda nada bloqueado', async () => {
+  test('nothing stays blocked when the screen grows', async () => {
     setViewportWidth(390)
     renderLayout()
     await userEvent.click(menuButton())
@@ -80,9 +85,9 @@ describe('en pantalla angosta', () => {
       setViewportWidth(1280)
     })
     expect(sidebar()).toBeVisible()
-    expect(screen.getByText('Contenido').closest('[inert]')).toBeNull()
+    expect(screen.getByText('Content').closest('[inert]')).toBeNull()
 
-    // Y al achicarla de nuevo, el menú no reaparece abierto.
+    // And when it shrinks again, the menu does not reappear open.
     act(() => {
       setViewportWidth(390)
     })

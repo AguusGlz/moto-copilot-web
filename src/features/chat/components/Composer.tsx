@@ -2,12 +2,12 @@ import { useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { useMediaQuery } from '../../../shared/lib/useMediaQuery'
 import { Button } from '../../../shared/ui/Button'
 
-/** El mismo límite que controla la API. */
+/** The same limit the API enforces. */
 const MAX_LENGTH = 4000
 
 interface ComposerProps {
   busy: boolean
-  /** Devuelve si el mensaje se aceptó. Si no, el texto queda para no perderlo. */
+  /** Returns whether the message was accepted. If not, the text stays so it is not lost. */
   onSend: (content: string) => boolean
   onStop?: () => void
 }
@@ -15,7 +15,7 @@ interface ComposerProps {
 export function Composer({ busy, onSend, onStop }: ComposerProps) {
   const [content, setContent] = useState('')
   const inputRef = useRef<HTMLTextAreaElement>(null)
-  // En una pantalla táctil, el foco abriría el teclado sobre el contenido.
+  // On a touch screen, focus would open the keyboard over the content.
   const touch = useMediaQuery('(max-width: 760px)')
 
   const send = () => {
@@ -25,7 +25,7 @@ export function Composer({ busy, onSend, onStop }: ComposerProps) {
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
-    // Con un acento o un teclado asiático a medio escribir, Enter confirma la letra.
+    // While an accent or an Asian character is being composed, Enter confirms it.
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
     event.preventDefault()
     send()
@@ -33,7 +33,7 @@ export function Composer({ busy, onSend, onStop }: ComposerProps) {
 
   const onClick = (event: MouseEvent) => {
     if (!busy) send()
-    // El segundo clic de un doble clic en Enviar cae sobre Detener.
+    // The second click of a double click on Send lands on Stop.
     else if (event.detail < 2) onStop?.()
   }
 
@@ -43,8 +43,8 @@ export function Composer({ busy, onSend, onStop }: ComposerProps) {
         <textarea
           ref={inputRef}
           autoFocus={!touch}
-          aria-label="Tu mensaje"
-          placeholder="Preguntá sobre motos"
+          aria-label="Your message"
+          placeholder="Ask about motorcycles"
           rows={1}
           maxLength={MAX_LENGTH}
           value={content}
@@ -55,7 +55,7 @@ export function Composer({ busy, onSend, onStop }: ComposerProps) {
           className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 outline-none placeholder:text-soft"
         />
         <Button variant={busy ? 'outline' : 'primary'} onClick={onClick}>
-          {busy && onStop ? 'Detener' : 'Enviar'}
+          {busy && onStop ? 'Stop' : 'Send'}
         </Button>
       </div>
     </div>

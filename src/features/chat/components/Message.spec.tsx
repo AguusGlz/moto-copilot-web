@@ -2,37 +2,37 @@ import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { Message } from './Message'
 
-test('el HTML se muestra como texto', () => {
+test('HTML is shown as text', () => {
   const { container } = render(
-    <Message role="assistant" content="Mirá <img src=x onerror=alert(1)> esto" />,
+    <Message role="assistant" content="Look at <img src=x onerror=alert(1)> this" />,
   )
   expect(screen.getByText(/<img src=x onerror=alert\(1\)>/)).toBeVisible()
   expect(container.querySelector('img')).toBeNull()
 })
 
-test('las imágenes y los enlaces quedan como texto', () => {
+test('images and links stay as text', () => {
   const { container } = render(
     <Message
       role="assistant"
-      content={'![Foto](https://example.com/a.png) y [la ficha](https://example.com)'}
+      content={'![Photo](https://example.com/a.png) and [the sheet](https://example.com)'}
     />,
   )
-  expect(container).toHaveTextContent('Foto y la ficha')
+  expect(container).toHaveTextContent('Photo and the sheet')
   expect(container.querySelector('img, a')).toBeNull()
 })
 
-test('da formato a listas y tablas', () => {
-  render(<Message role="assistant" content={'- Uno\n- Dos\n\n| A | B |\n|---|---|\n| 1 | 2 |'} />)
+test('formats lists and tables', () => {
+  render(<Message role="assistant" content={'- One\n- Two\n\n| A | B |\n|---|---|\n| 1 | 2 |'} />)
   expect(screen.getAllByRole('listitem')).toHaveLength(2)
   expect(screen.getByRole('table')).toBeVisible()
 })
 
-test('el mensaje del usuario no se interpreta', () => {
-  render(<Message role="user" content="**Hola**" />)
-  expect(screen.getByText('**Hola**')).toBeVisible()
+test('the user message is not interpreted', () => {
+  render(<Message role="user" content="**Hello**" />)
+  expect(screen.getByText('**Hello**')).toBeVisible()
 })
 
-test('avisa si la respuesta quedó detenida', () => {
-  render(<Message role="assistant" content="Uno" stopped />)
-  expect(screen.getByText('Respuesta detenida')).toBeVisible()
+test('says so if the answer was stopped', () => {
+  render(<Message role="assistant" content="One" stopped />)
+  expect(screen.getByText('Answer stopped')).toBeVisible()
 })

@@ -1,6 +1,6 @@
 import { ApiError, NETWORK, readProblem } from './problem'
 
-/** `fetch` que convierte cualquier falla en `ApiError`. Cancelar no es una falla. */
+/** `fetch` that turns any failure into `ApiError`. Canceling is not a failure. */
 export async function request(path: string, init?: RequestInit): Promise<Response> {
   let response: Response
   try {

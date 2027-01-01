@@ -8,7 +8,7 @@ import type { Conversation } from '../model/types'
 import { Composer } from './Composer'
 import { EmptyState } from './EmptyState'
 
-/** La conversación se crea con el primer mensaje, así no quedan vacías. */
+/** The conversation is created with the first message, so none are left empty. */
 export function HomePage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -28,7 +28,7 @@ export function HomePage() {
       queryClient.setQueryData(messagesQuery(id).queryKey, [])
       void queryClient.invalidateQueries(conversationsQuery)
       start(id, newMessage(content))
-      // Si mientras tanto abrió otra conversación, no se lo saca de ahí.
+      // If the user opened another conversation meanwhile, they stay there.
       if (open.current) await navigate(`/c/${id}`)
     },
     onSettled: () => {
@@ -40,7 +40,7 @@ export function HomePage() {
     if (creating.current) return false
     creating.current = true
     mutate(content)
-    // El texto queda hasta que se abra la conversación, por si crearla falla.
+    // The text stays until the conversation opens, in case creating it fails.
     return false
   }
 
@@ -50,7 +50,7 @@ export function HomePage() {
         <EmptyState onAsk={ask} />
         {isError && (
           <p role="alert" className="mx-auto mt-5 max-w-225 text-red">
-            No pude enviar tu mensaje. Probá de nuevo.
+            I couldn&apos;t send your message. Try again.
           </p>
         )}
       </div>

@@ -5,7 +5,7 @@ import { ChatStreamContext, type ChatStreams } from './chatStreamContext'
 
 export function useChatStreams(): ChatStreams {
   const streams = use(ChatStreamContext)
-  if (!streams) throw new Error('Falta ChatStreamProvider')
+  if (!streams) throw new Error('ChatStreamProvider is missing')
   return streams
 }
 
@@ -29,7 +29,7 @@ export function useChatStream(conversationId: string): ChatStream {
     },
     retry: () => {
       if (!state.message) return
-      // Si la conversación siguió sin ese mensaje, hay que enviarlo como uno nuevo.
+      // If the conversation went on without that message, send it as a new one.
       const superseded = state.errorCode === 'MESSAGE_SUPERSEDED'
       start(conversationId, superseded ? newMessage(state.message.content) : state.message)
     },

@@ -3,14 +3,14 @@ import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
 /**
- * El texto viene de un modelo, así que no puede cargar ni abrir nada: el HTML se
- * muestra como texto, las imágenes como su descripción y los enlaces sin destino.
+ * The text comes from a model, so it cannot load or open anything: HTML is shown
+ * as text, images as their description and links without a destination.
  */
 const COMPONENTS: Components = {
   a: ({ children }) => <>{children}</>,
   img: ({ alt }) => <>{alt}</>,
   table: ({ children }) => (
-    <div role="group" aria-label="Tabla" tabIndex={0} className="table-scroll">
+    <div role="group" aria-label="Table" tabIndex={0} className="table-scroll">
       <table>{children}</table>
     </div>
   ),
@@ -27,7 +27,7 @@ export const Message = memo(function Message({ role, content, stopped = false }:
   if (role === 'user') {
     return (
       <p className="mb-6.5 ml-auto w-fit max-w-[85%] rounded-[14px_14px_4px_14px] bg-panel px-4 py-3 wrap-anywhere whitespace-pre-wrap">
-        <span className="sr-only">Vos: </span>
+        <span className="sr-only">You: </span>
         {content}
       </p>
     )
@@ -40,7 +40,7 @@ export const Message = memo(function Message({ role, content, stopped = false }:
           {content}
         </Markdown>
       </div>
-      {stopped && <p className="mt-2 text-[15px] text-soft">Respuesta detenida</p>}
+      {stopped && <p className="mt-2 text-[15px] text-soft">Answer stopped</p>}
     </div>
   )
 })

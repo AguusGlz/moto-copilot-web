@@ -9,7 +9,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
 
 const root = document.getElementById('root')
-if (!root) throw new Error('Falta el elemento #root en index.html')
+if (!root) throw new Error('The #root element is missing in index.html')
 
 createRoot(root).render(
   <StrictMode>

@@ -8,7 +8,7 @@ import { chatReducer, initialChatState, type ChatAction, type ChatState } from '
 import type { ChatMessage, OutgoingMessage } from '../model/types'
 import { ChatStreamContext } from './chatStreamContext'
 
-/** Distingue el botón Detener de cerrar la aplicación. */
+/** Tells the Stop button apart from closing the application. */
 const STOPPED = 'stopped'
 
 type States = Partial<Record<string, ChatState>>
@@ -18,10 +18,10 @@ function statesReducer(states: States, [id, action]: [string, ChatAction]): Stat
 }
 
 /**
- * Las respuestas en curso, una por conversación.
+ * The answers in progress, one per conversation.
  *
- * Viven por encima de las pantallas para que cambiar de conversación no corte la
- * respuesta, y para poder enviar el primer mensaje antes de abrir su pantalla.
+ * They live above the screens so that switching conversations does not cut the
+ * answer, and so the first message can be sent before its screen opens.
  */
 export function ChatStreamProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
@@ -39,7 +39,7 @@ export function ChatStreamProvider({ children }: { children: ReactNode }) {
 
   const run = useCallback(
     async (id: string, message: OutgoingMessage) => {
-      // Dos clics seguidos llegan antes de que la pantalla se actualice.
+      // Two quick clicks arrive before the screen updates.
       if (active.current.has(id)) return
       const controller = new AbortController()
       active.current.set(id, controller)
@@ -48,7 +48,7 @@ export function ChatStreamProvider({ children }: { children: ReactNode }) {
       const { queryKey } = messagesQuery(id)
       let text = ''
       const save = async (answer: Pick<ChatMessage, 'id' | 'status'>) => {
-        // Un pedido del historial que venía de antes pisaría esta respuesta.
+        // A history request already on its way would overwrite this answer.
         await queryClient.cancelQueries({ queryKey })
         queryClient.setQueryData(queryKey, (history: ChatMessage[] | undefined) =>
           history ? withAnswer(history, message, { ...answer, content: text }) : history,
@@ -59,7 +59,7 @@ export function ChatStreamProvider({ children }: { children: ReactNode }) {
         let completed = false
         for await (const event of sendMessage(id, message, controller.signal)) {
           if (event.type === 'run.started') {
-            // El primer mensaje le da el título a la conversación.
+            // The first message gives the conversation its title.
             void queryClient.invalidateQueries(conversationsQuery)
           } else if (event.type === 'message.delta') {
             text += event.data.text
@@ -71,7 +71,7 @@ export function ChatStreamProvider({ children }: { children: ReactNode }) {
               status: outcome === 'off_topic' ? 'off_topic' : 'complete',
             })
             completed = true
-            // Lo que pase después, un corte o un clic en Detener, ya no la cambia.
+            // Whatever happens next, a cut or a click on Stop, no longer changes it.
             break
           } else {
             throw new ApiError(event.data.code)
@@ -89,7 +89,7 @@ export function ChatStreamProvider({ children }: { children: ReactNode }) {
             () => false,
           )
           dispatch([id, { type: 'stop' }])
-          // Sin confirmación, el servidor puede no haberlo guardado aún.
+          // Without confirmation, the server may not have saved it yet.
           if (confirmed || !queryClient.getQueryData(queryKey)) {
             void queryClient.invalidateQueries({ queryKey })
           }
